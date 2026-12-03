@@ -15,3 +15,15 @@ jobs:
           java-version: '25'
       - name: Run ARQ reactor
         run: mvn -B -pl jena-arq -am -Dmaven.javadoc.skip=true test
+      - name: Verify the regression fails without the fix
+        shell: bash
+        run: |
+          git fetch --depth=1 origin 0432f3da7bf43df0bf8fdf8d4bac299bb7a46c52
+          git show FETCH_HEAD:jena-arq/src/main/java/org/apache/jena/sparql/expr/nodevalue/XSDFuncOp.java > jena-arq/src/main/java/org/apache/jena/sparql/expr/nodevalue/XSDFuncOp.java
+          if mvn -B -pl jena-arq -am -Dtest=TestXSDFuncOp#testRoundLarge -Dsurefire.failIfNoSpecifiedTests=false test > /tmp/round-baseline.log 2>&1; then
+            cat /tmp/round-baseline.log
+            exit 1
+          fi
+          tail -100 /tmp/round-baseline.log
+          grep -q 'testRoundLarge' jena-arq/target/surefire-reports/TEST-org.apache.jena.sparql.expr.TestXSDFuncOp.xml
+          grep -q '<failure' jena-arq/target/surefire-reports/TEST-org.apache.jena.sparql.expr.TestXSDFuncOp.xml
