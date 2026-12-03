@@ -1,0 +1,17 @@
+name: ARQ round regression validation
+on:
+  push:
+    branches: [validation/arq-round-large-floats]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Run ARQ reactor
+        run: mvn -B -pl jena-arq -am -Dmaven.javadoc.skip=true test
