@@ -852,6 +852,19 @@ public class TestXSDFuncOp {
         assertEquals(r.getDouble(), Double.NEGATIVE_INFINITY);
     }
 
+    @Test public void testRoundDoubleLarge() {
+        for ( double d : new double[] {1e20, -1e20, Double.MAX_VALUE, -Double.MAX_VALUE} ) {
+            NodeValue r = XSDFuncOp.round(NodeValue.makeDouble(d));
+            assertTrue(r.isDouble());
+            assertEquals(d, r.getDouble(), 0d);
+        }
+    }
+
+    @Test public void testRoundDoubleBoundary() {
+        assertEquals(0x1.0p52, XSDFuncOp.round(NodeValue.makeDouble(Math.nextDown(0x1.0p52))).getDouble(), 0d);
+        assertEquals(-0x1.ffffffffffffep51, XSDFuncOp.round(NodeValue.makeDouble(-Math.nextDown(0x1.0p52))).getDouble(), 0d);
+    }
+
     @Test public void testRoundFloat1() {
         NodeValue nv = NodeValue.makeFloat(1.23f);
         NodeValue r = XSDFuncOp.round(nv);
@@ -892,6 +905,19 @@ public class TestXSDFuncOp {
         NodeValue nv = NodeValue.makeFloat(Float.NEGATIVE_INFINITY);
         NodeValue r = XSDFuncOp.round(nv);
         assertEquals(r.getFloat(), Double.NEGATIVE_INFINITY);
+    }
+
+    @Test public void testRoundFloatLarge() {
+        for ( float f : new float[] {1e10f, -1e10f, Float.MAX_VALUE, -Float.MAX_VALUE} ) {
+            NodeValue r = XSDFuncOp.round(NodeValue.makeFloat(f));
+            assertTrue(r.isFloat());
+            assertEquals(f, r.getFloat(), 0f);
+        }
+    }
+
+    @Test public void testRoundFloatBoundary() {
+        assertEquals(0x1.0p23f, XSDFuncOp.round(NodeValue.makeFloat(Math.nextDown(0x1.0p23f))).getFloat(), 0f);
+        assertEquals(-0x1.fffffcp22f, XSDFuncOp.round(NodeValue.makeFloat(-Math.nextDown(0x1.0p23f))).getFloat(), 0f);
     }
 
     @Test public void testRound1() {
